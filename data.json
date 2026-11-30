@@ -5,7 +5,7 @@
     "start": "2026-11-09",
     "end": "2026-12-06"
   },
-  "updated": "27/11/2026, 22h14 (BRT, America/São Paulo)",
+  "updated": "30/11/2026, 18h14 (BRT, America/São Paulo)",
   "posts": [
     {
       "id": "2026-11-09-tiktok-corte",
@@ -1906,17 +1906,6 @@
       "note": "Short que estava privado no canal, agendado no YouTube para ficar público em 30/11 às 15h00. Vira público sozinho nesse horário; título e descrição não foram mexidos."
     },
     {
-      "id": "2026-11-30-tiktok-fila-18",
-      "date": "2026-11-30",
-      "time": "18:00",
-      "platform": "tiktok",
-      "title": "Fila do TikTok · 18h",
-      "status": "rotina",
-      "pill": "PREVISTO (ROTINA)",
-      "kind": "Fila TikTok",
-      "note": "Previsto pela rotina da fila do TikTok: na hora, ela pega o próximo vídeo da fila e publica. Ainda não aparece como agendado no Zernio."
-    },
-    {
       "id": "2026-11-30-youtube-yt",
       "date": "2026-11-30",
       "time": "18:00",
@@ -1926,6 +1915,17 @@
       "pill": "SEM VÍDEO",
       "kind": "Corte",
       "note": "Nenhum corte preparado para este dia. Os cortes vão ao YouTube agendados para as 18h."
+    },
+    {
+      "id": "2026-11-30-tiktok-fila-18:14",
+      "date": "2026-11-30",
+      "time": "18:14",
+      "platform": "tiktok",
+      "title": "Sem equilíbrio emocional, você não chega longe",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Fila TikTok",
+      "note": "Publicado na fila do TikTok. A URL pública não ficou gravada."
     },
     {
       "id": "2026-11-30-instagram_teste-motion",
