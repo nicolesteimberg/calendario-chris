@@ -5,7 +5,7 @@
     "start": "2026-11-09",
     "end": "2026-12-06"
   },
-  "updated": "03/12/2026, 10h50 (BRT, America/São Paulo)",
+  "updated": "03/12/2026, 12h53 (BRT, America/São Paulo)",
   "posts": [
     {
       "id": "2026-11-09-youtube-corte",
@@ -2260,6 +2260,30 @@
       "pill": "AGENDADO",
       "kind": "Short agendado",
       "note": "Short que estava privado no canal, agendado no YouTube para ficar público em 03/12 às 12h00. Vira público sozinho nesse horário; título e descrição não foram mexidos."
+    },
+    {
+      "id": "2026-12-03-instagram_reel-organico-a",
+      "date": "2026-12-03",
+      "time": "12:49",
+      "platform": "instagram_reel",
+      "title": "Como transformar o 'vou pensar' em venda?",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Orgânico",
+      "link": "https://www.instagram.com/reel/DgffM7mTxNG/",
+      "note": "Orgânico A, reel no feed. Postado via Zernio às 12h49 (BRT), a pedido da Nicole. Legenda vazia."
+    },
+    {
+      "id": "2026-12-03-instagram_teste-organico-b",
+      "date": "2026-12-03",
+      "time": "12:52",
+      "platform": "instagram_teste",
+      "title": "Quem conduz a venda é você.",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Orgânico",
+      "link": "https://www.instagram.com/reel/DgffdWCJxwz/",
+      "note": "Orgânico B, reel teste, graduação manual. Postado via Zernio às 12h52 (BRT), a pedido da Nicole. Legenda vazia."
     },
     {
       "id": "2026-12-03-youtube-short-1500",
