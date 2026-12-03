@@ -4,7 +4,7 @@ O painel é uma página estática. O `index.html` chama `styles.css` e `app.js`.
 
 ## Navegação
 
-A barra lateral tem dois botões: Calendário e Meta. O endereço usa `#calendario` ou `#meta`. No celular a mesma barra fica fixa embaixo, em pílula. Não há outra rota.
+A barra lateral tem dois botões: Calendário e Meta. O endereço usa `#calendario` ou `#meta`. No celular a mesma barra fica fixa embaixo, em pílula, com margem para a área segura da tela. Abaixo de 800px de largura, as grades de mês, semana e dia viram uma lista. A tabela da Meta rola na horizontal dentro do cartão, com a data presa à esquerda. Não há outra rota. O visual é claro: fundo `#F3EEE3`, cartões brancos e texto `#060606`. O âmbar `#F2A93B` pinta botões; texto âmbar usa `#8A5A16` para manter contraste.
 
 ## Calendário
 
@@ -29,14 +29,21 @@ A tabela lista cada dia do mês escolhido. Dia sem registro de conteúdo conta z
 
 ## Negócio
 
-O bloco `negocio` é do mês indicado em `mes`. Ticket é faturamento dividido por vendas. A taxa lead→reunião é reuniões divididas por leads. A taxa reunião→venda é vendas divididas por reuniões. Se o divisor não existe ou é zero, a taxa fica —.
+O bloco `negocio` é do mês indicado em `mes`. O funil é investimento em anúncios, depois leads (cliques no WhatsApp da carta aberta), depois vendas, depois faturamento.
 
-A calculadora só lê esses números na hora. O valor digitado não é salvo. Vendas necessárias = valor desejado / ticket. Reuniões = vendas necessárias / taxa reunião→venda. Leads = reuniões necessárias / taxa lead→reunião.
+- custo por lead = investimento ÷ leads
+- taxa lead→venda = vendas ÷ leads
+- ticket médio = faturamento ÷ vendas
+- ROAS = faturamento ÷ investimento
 
-A tabela diária acrescenta leads, reuniões, vendas e valor a partir de `negocio.dias`. Dia sem esse registro mostra — nessas colunas.
+Se o divisor não existe ou é zero, o número fica —.
+
+A calculadora só lê esses números na hora. O valor digitado não é salvo. Vendas necessárias = faturamento desejado ÷ ticket. Leads = vendas necessárias ÷ taxa lead→venda. Investimento = leads necessários × custo por lead.
+
+A tabela diária acrescenta leads, vendas, investimento e valor a partir de `negocio.dias`. Dia sem esse registro mostra — nessas colunas.
 
 ## Publicação
 
 Cloudflare Pages publica a raiz, sem build. O site no ar é https://calendario-chris.pages.dev. O GitHub Pages não executa o worker, então fica desligado para o `data.json` não ficar aberto.
 
-A produção usa `_worker.js`, enviado sem bundle: `export default { fetch }` entrega o arquivo estático com `env.ASSETS.fetch(request)` só depois da senha. O bundle de `functions/` falhava com `node:stream` e não entra no deploy. A senha vem só da variável `PAINEL_SENHA`, gravada com `wrangler pages secret put`. Não há senha no repositório. O cookie de sessão é `HttpOnly`, `Secure` e `SameSite=Lax`, vale 30 dias e carrega um prazo assinado com HMAC-SHA256 usando essa senha. O `_headers` manda o navegador não guardar `data.json`.
+A página de senha em `_worker.js` usa o mesmo tema claro. A produção usa `_worker.js`, enviado sem bundle: `export default { fetch }` entrega o arquivo estático com `env.ASSETS.fetch(request)` só depois da senha. O bundle de `functions/` falhava com `node:stream` e não entra no deploy. A senha vem só da variável `PAINEL_SENHA`, gravada com `wrangler pages secret put`. Não há senha no repositório. O cookie de sessão é `HttpOnly`, `Secure` e `SameSite=Lax`, vale 30 dias e carrega um prazo assinado com HMAC-SHA256 usando essa senha. O `_headers` manda o navegador não guardar `data.json`.

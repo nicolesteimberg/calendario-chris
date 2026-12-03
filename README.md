@@ -9,7 +9,7 @@ O site no ar é https://calendario-chris.pages.dev. Lá o site inteiro, inclusiv
 - **Calendário** (`#calendario`): mês, semana e dia, filtros por plataforma, resumo de hoje e da semana, detalhe do post.
 - **Meta** (`#meta`): progresso do desafio e a seção Negócio.
 
-No celular a barra da esquerda vira a barra de baixo.
+O tema é claro: fundo creme, cartões brancos e texto preto. No celular a barra da esquerda vira a barra de baixo, e mês, semana e dia viram uma agenda em lista.
 
 ## Arquivos
 
@@ -41,22 +41,24 @@ O calendário continua com `title`, `timezone`, `window`, `updated` e `posts`. C
 }
 ```
 
-`negocio` é o mês comercial. Campo ausente aparece como —.
+`negocio` é o mês comercial. O funil é investimento em anúncios → leads → vendas → faturamento. Lead é o clique no botão de WhatsApp da carta aberta. Campo ausente aparece como —.
 
 ```json
 {
   "mes": "2026-12",
-  "faturamento": 0,
-  "vendas": 0,
+  "investimento": 0,
   "leads": 0,
-  "reunioes": 0,
+  "vendas": 0,
+  "faturamento": 0,
   "dias": [
-    {"data": "2026-12-03", "leads": 0, "reunioes": 0, "vendas": 0, "valor": 0}
+    {"data": "2026-12-03", "investimento": 0, "leads": 0, "vendas": 0, "valor": 0}
   ]
 }
 ```
 
-O bloco `meta` e o bloco `negocio` que estão no arquivo hoje são amostra falsa: faturamento `424242.42` e valor diário `77777`. Não são receita real. O gerador da operação substitui os dois.
+`investimento` é o total do mês em anúncios, em reais. Em cada dia, `investimento` é o gasto daquele dia e `valor` é o faturamento do dia.
+
+O bloco `meta` e o bloco `negocio` que estão no arquivo hoje são amostra falsa: investimento `111111.11`, faturamento `424242.42` e valor diário `77777`. Não são receita nem gasto real. O gerador da operação substitui os dois.
 
 Se `meta` não vier no arquivo, a aba mostra um estado vazio.
 
@@ -67,8 +69,8 @@ Se `meta` não vier no arquivo, a aba mostra um estado vazio.
 - **Precisa por dia**: o que falta dividido pelos dias que restam, contando hoje.
 - **Média por dia**: postagens divididas pelos dias já decorridos, contando hoje.
 - **Projeção de término**: hoje mais os dias que a média atual levaria para completar o alvo.
-- **Negócio**: faturamento, vendas, ticket (faturamento ÷ vendas), leads, reuniões e as duas taxas do mês.
-- A pergunta «Quanto você quer faturar por mês?» usa o ticket e as taxas deste mês para estimar vendas, reuniões e leads. Não grava nada.
+- **Negócio**: leads no mês, custo por lead (investimento ÷ leads), taxa lead→venda (vendas ÷ leads), ticket médio (faturamento ÷ vendas), faturamento, vendas, investimento e ROAS (faturamento ÷ investimento). Divisor ausente ou zero vira —.
+- A pergunta «Quanto você quer faturar por mês?» usa essas taxas para estimar vendas, leads e investimento em anúncios. Não grava nada.
 
 ## Como atualizar os dados
 
