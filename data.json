@@ -5,7 +5,7 @@
     "start": "2026-11-09",
     "end": "2026-12-06"
   },
-  "updated": "02/12/2026, 22h15 (BRT, America/São Paulo)",
+  "updated": "03/12/2026, 10h50 (BRT, America/São Paulo)",
   "posts": [
     {
       "id": "2026-11-09-youtube-corte",
@@ -2206,17 +2206,6 @@
       "link": "https://www.tiktok.com/@chrissteimberg/video/7714879212939593780"
     },
     {
-      "id": "2026-12-03-instagram_teste-corte",
-      "date": "2026-12-03",
-      "time": "08:00",
-      "platform": "instagram_teste",
-      "title": "Corte do dia",
-      "status": "vazio",
-      "pill": "SEM VÍDEO",
-      "kind": "Corte",
-      "note": "Nenhum corte preparado para este dia."
-    },
-    {
       "id": "2026-12-03-tiktok-corte",
       "date": "2026-12-03",
       "time": "08:00",
@@ -2237,6 +2226,18 @@
       "pill": "AGENDADO",
       "kind": "Short agendado",
       "note": "Short que estava privado no canal, agendado no YouTube para ficar público em 03/12 às 08h00. Vira público sozinho nesse horário; título e descrição não foram mexidos."
+    },
+    {
+      "id": "2026-12-03-instagram_teste-corte",
+      "date": "2026-12-03",
+      "time": "10:49",
+      "platform": "instagram_teste",
+      "title": "Pensamento ativo gera novas ideias",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Corte Trabalhado",
+      "link": "https://www.instagram.com/reel/DgfRgamJyNq/",
+      "note": "Postado manualmente no Instagram às 10h49. Trial reel, legenda vazia, graduação manual."
     },
     {
       "id": "2026-12-03-tiktok-serie-img3093",
