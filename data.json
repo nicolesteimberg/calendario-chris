@@ -5,19 +5,8 @@
     "start": "2026-11-09",
     "end": "2026-12-06"
   },
-  "updated": "01/12/2026, 22h10 (BRT, America/São Paulo)",
+  "updated": "02/12/2026, 22h15 (BRT, America/São Paulo)",
   "posts": [
-    {
-      "id": "2026-11-09-tiktok-corte",
-      "date": "2026-11-09",
-      "time": "08:00",
-      "platform": "tiktok",
-      "title": "Por que você publica todo dia e não atrai clientes",
-      "status": "publicado",
-      "pill": "PUBLICADO",
-      "kind": "Corte Cru",
-      "note": "Corte das 8h. A URL pública do TikTok não ficou gravada; o post foi confirmado às 08h00."
-    },
     {
       "id": "2026-11-09-youtube-corte",
       "date": "2026-11-09",
@@ -475,17 +464,6 @@
       "link": "https://www.tiktok.com/@chrissteimberg/video/7709094283646717205"
     },
     {
-      "id": "2026-11-17-instagram_teste-corte",
-      "date": "2026-11-17",
-      "time": "08:05",
-      "platform": "instagram_teste",
-      "title": "Qualificar audiência ou buscar alcance? Depende do momento",
-      "status": "publicado",
-      "pill": "PUBLICADO",
-      "kind": "Corte Cru",
-      "note": "Trial reel, legenda vazia, graduação manual."
-    },
-    {
       "id": "2026-11-17-youtube-short-1200",
       "date": "2026-11-17",
       "time": "12:00",
@@ -587,17 +565,6 @@
       "pill": "PUBLICADO",
       "kind": "Corte Trabalhado",
       "link": "https://www.tiktok.com/@chrissteimberg/video/7709464351001873665"
-    },
-    {
-      "id": "2026-11-18-instagram_teste-corte",
-      "date": "2026-11-18",
-      "time": "08:05",
-      "platform": "instagram_teste",
-      "title": "Como aumentar o valor percebido da sua oferta",
-      "status": "publicado",
-      "pill": "PUBLICADO",
-      "kind": "Corte Trabalhado",
-      "note": "Trial reel, legenda vazia, graduação manual."
     },
     {
       "id": "2026-11-18-youtube-short-1200",
@@ -1983,6 +1950,17 @@
       "note": "Short que estava privado no canal, agendado no YouTube para ficar público em 01/12 às 08h00. Vira público sozinho nesse horário; título e descrição não foram mexidos."
     },
     {
+      "id": "2026-12-01-youtube-corte",
+      "date": "2026-12-01",
+      "time": "09:07",
+      "platform": "youtube",
+      "title": "Posicionamento revela os inimigos do seu negócio",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Corte Cru",
+      "link": "https://www.youtube.com/shorts/Z4XAZgxQhyM"
+    },
+    {
       "id": "2026-12-01-tiktok-serie-split-3",
       "date": "2026-12-01",
       "time": "12:00",
@@ -2038,17 +2016,6 @@
       "note": "Agendado para 18h00 (BRT)."
     },
     {
-      "id": "2026-12-01-youtube-corte",
-      "date": "2026-12-01",
-      "time": "18:00",
-      "platform": "youtube",
-      "title": "Posicionamento revela os inimigos do seu negócio",
-      "status": "atencao",
-      "pill": "ATENÇÃO",
-      "kind": "Corte Cru",
-      "note": "O Short já está no canal, privado. Não foi possível agendar a estreia das 18h: a cota da API do YouTube esgotou depois do envio. Precisa agendar no YouTube Studio no mesmo vídeo, ou quando a cota voltar. Não reenviar."
-    },
-    {
       "id": "2026-12-01-tiktok-fila-18:15",
       "date": "2026-12-01",
       "time": "18:15",
@@ -2091,17 +2058,6 @@
       "pill": "PUBLICADO",
       "kind": "Fila TikTok",
       "link": "https://www.tiktok.com/@chrissteimberg/video/7714507343127514420"
-    },
-    {
-      "id": "2026-12-02-instagram_teste-corte",
-      "date": "2026-12-02",
-      "time": "08:00",
-      "platform": "instagram_teste",
-      "title": "Corte do dia",
-      "status": "vazio",
-      "pill": "SEM VÍDEO",
-      "kind": "Corte",
-      "note": "Nenhum corte preparado para este dia."
     },
     {
       "id": "2026-12-02-tiktok-corte",
@@ -2159,17 +2115,6 @@
       "note": "Short que estava privado no canal, agendado no YouTube para ficar público em 02/12 às 15h00. Vira público sozinho nesse horário; título e descrição não foram mexidos."
     },
     {
-      "id": "2026-12-02-tiktok-fila-18",
-      "date": "2026-12-02",
-      "time": "18:00",
-      "platform": "tiktok",
-      "title": "Fila do TikTok · 18h",
-      "status": "rotina",
-      "pill": "PREVISTO (ROTINA)",
-      "kind": "Fila TikTok",
-      "note": "Previsto pela rotina da fila do TikTok: na hora, ela pega o próximo vídeo da fila e publica. Ainda não aparece como agendado no Zernio."
-    },
-    {
       "id": "2026-12-02-youtube-yt",
       "date": "2026-12-02",
       "time": "18:00",
@@ -2179,6 +2124,53 @@
       "pill": "SEM VÍDEO",
       "kind": "Corte",
       "note": "Nenhum corte preparado para este dia. Os cortes vão ao YouTube agendados para as 18h."
+    },
+    {
+      "id": "2026-12-02-tiktok-fila-18:07",
+      "date": "2026-12-02",
+      "time": "18:07",
+      "platform": "tiktok",
+      "title": "Cuida da sua cabeça",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Fila TikTok",
+      "link": "https://www.tiktok.com/@chrissteimberg/video/7714816355190525205"
+    },
+    {
+      "id": "2026-12-02-instagram_teste-corte",
+      "date": "2026-12-02",
+      "time": "19:43",
+      "platform": "instagram_teste",
+      "title": "Você tem posicionamento mesmo sem dizer nada",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Corte Cru",
+      "link": "https://www.instagram.com/reel/Dgdpp20M2hw/",
+      "note": "Postado manualmente no Instagram por Nicole às 19h43. Trial reel, legenda vazia, graduação manual. É o corte cru de 30/11."
+    },
+    {
+      "id": "2026-12-02-instagram_reel-organico-a",
+      "date": "2026-12-02",
+      "time": "19:58",
+      "platform": "instagram_reel",
+      "title": "O que vem antes de gravar 100 reels por dia?",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Orgânico",
+      "link": "https://www.instagram.com/reel/DgdrZvcsxsR/",
+      "note": "Orgânico A, reel no feed. Postado manualmente por Nicole às 19h58 (BRT)."
+    },
+    {
+      "id": "2026-12-02-instagram_teste-organico-b",
+      "date": "2026-12-02",
+      "time": "20:40",
+      "platform": "instagram_teste",
+      "title": "Você sabe para quem está falando?",
+      "status": "publicado",
+      "pill": "PUBLICADO",
+      "kind": "Orgânico",
+      "link": "https://www.instagram.com/reel/DgdwaaDMSVg/",
+      "note": "Orgânico B, reel teste, graduação manual. Postado manualmente por Nicole às 20h40 (BRT)."
     },
     {
       "id": "2026-12-02-instagram_teste-motion",
@@ -2203,15 +2195,15 @@
       "note": "Sem vídeo por enquanto: não há áudio novo na fila do motion. A rotina confere a pasta do Drive às 18h; se chegar áudio, o motion sai às 21h. Não conta como previsto."
     },
     {
-      "id": "2026-12-02-tiktok-fila-22",
+      "id": "2026-12-02-tiktok-fila-22:12",
       "date": "2026-12-02",
-      "time": "22:00",
+      "time": "22:12",
       "platform": "tiktok",
-      "title": "Fila do TikTok · 22h",
-      "status": "rotina",
-      "pill": "PREVISTO (ROTINA)",
+      "title": "Marketing ruim, resultado ruim",
+      "status": "publicado",
+      "pill": "PUBLICADO",
       "kind": "Fila TikTok",
-      "note": "Previsto pela rotina da fila do TikTok: na hora, ela pega o próximo vídeo da fila e publica. Ainda não aparece como agendado no Zernio."
+      "link": "https://www.tiktok.com/@chrissteimberg/video/7714879212939593780"
     },
     {
       "id": "2026-12-03-instagram_teste-corte",
