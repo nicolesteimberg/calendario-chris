@@ -37,6 +37,6 @@ A tabela diária acrescenta leads, reuniões, vendas e valor a partir de `negoci
 
 ## Publicação
 
-Cloudflare Pages publica a raiz, sem build. O endereço oficial é esse projeto. O GitHub Pages não executa o middleware, então deve ser desligado depois da migração para o `data.json` não ficar aberto.
+Cloudflare Pages publica a raiz, sem build. O site no ar é https://calendario-chris.pages.dev. O GitHub Pages não executa o worker, então fica desligado para o `data.json` não ficar aberto.
 
-`functions/_middleware.js` protege todo pedido, inclusive `data.json`. A senha vem só da variável `PAINEL_SENHA`, gravada com `wrangler pages secret put`. Não há senha no repositório. O cookie de sessão é `HttpOnly`, `Secure` e `SameSite=Lax`, vale 30 dias e carrega um prazo assinado com HMAC-SHA256 usando essa senha. O `_headers` manda o navegador não guardar `data.json`.
+A produção usa `_worker.js`, enviado sem bundle: `export default { fetch }` entrega o arquivo estático com `env.ASSETS.fetch(request)` só depois da senha. O bundle de `functions/` falhava com `node:stream` e não entra no deploy. A senha vem só da variável `PAINEL_SENHA`, gravada com `wrangler pages secret put`. Não há senha no repositório. O cookie de sessão é `HttpOnly`, `Secure` e `SameSite=Lax`, vale 30 dias e carrega um prazo assinado com HMAC-SHA256 usando essa senha. O `_headers` manda o navegador não guardar `data.json`.

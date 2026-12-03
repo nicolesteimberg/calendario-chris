@@ -2,7 +2,7 @@
 
 Site estático com duas abas: o calendário de postagens e o desafio de 1000 reels, com um resumo de negócio no mesmo painel. Não há etapa de build nem rastreador externo. A fonte é Helvetica do sistema.
 
-O endereço oficial é o Cloudflare Pages. Lá o site inteiro, inclusive o `data.json`, pede uma senha compartilhada. O GitHub Pages não executa essa proteção: desligue o GitHub Pages depois da migração, para o `data.json` não ficar público.
+O site no ar é https://calendario-chris.pages.dev. Lá o site inteiro, inclusive o `data.json`, pede uma senha compartilhada. O GitHub Pages não executa essa proteção e deve permanecer desligado, para o `data.json` não ficar público.
 
 ## Abas
 
@@ -16,7 +16,7 @@ No celular a barra da esquerda vira a barra de baixo.
 - `index.html`, `app.js`, `styles.css` — o painel.
 - `data.json` — calendário, `meta` e `negocio`.
 - `wrangler.toml` — Cloudflare Pages, saída na raiz.
-- `functions/_middleware.js` — senha do site no Pages. A senha não está no arquivo.
+- `_worker.js` — senha do site no Pages, enviada sem bundle. A senha não está no arquivo.
 - `_headers` — cache. O `data.json` não fica em cache.
 - `.nojekyll` — o GitHub Pages não processa o site.
 - `docs/ARQUITETURA.md` — como a tela e as contas funcionam.
@@ -56,7 +56,7 @@ O calendário continua com `title`, `timezone`, `window`, `updated` e `posts`. C
 }
 ```
 
-O bloco `meta` e o bloco `negocio` que estão no arquivo hoje são amostra, com números redondos e irreais. O gerador da operação substitui os dois.
+O bloco `meta` e o bloco `negocio` que estão no arquivo hoje são amostra falsa: faturamento `424242.42` e valor diário `77777`. Não são receita real. O gerador da operação substitui os dois.
 
 Se `meta` não vier no arquivo, a aba mostra um estado vazio.
 
@@ -82,18 +82,19 @@ git push origin main
 
 ## Cloudflare Pages
 
-O endereço oficial do painel é o projeto Cloudflare Pages. O GitHub Pages não roda `functions/_middleware.js`, então lá o `data.json` sairia sem senha. Depois de migrar, desligue o GitHub Pages deste repositório.
+O endereço oficial é https://calendario-chris.pages.dev, atrás da senha compartilhada. O GitHub Pages não roda o `_worker.js`, então lá o `data.json` sairia sem senha. Esse repositório não deve publicar GitHub Pages.
 
-1. Crie um projeto Pages apontando para este repositório.
-2. A configuração já está em `wrangler.toml`: o nome é `calendario-chris` e a pasta publicada é a raiz (`.`). Não há comando de build.
-3. Grave a senha como segredo do Pages. O comando pede o valor no terminal. Não coloque a senha no código, no Git nem neste README.
+A produção usa `_worker.js` na raiz, sem bundle do wrangler: `export default { fetch }` e, com o cookie válido, `env.ASSETS.fetch(request)`. O bundle de `functions/` quebrava o deploy com `node:stream`, então esse diretório não faz parte do site.
+
+1. A configuração já está em `wrangler.toml`: o nome é `calendario-chris` e a pasta publicada é a raiz (`.`). Não há comando de build.
+2. Grave a senha como segredo do Pages. O comando pede o valor no terminal. Não coloque a senha no código, no Git nem neste README.
 
 ```bash
 npx wrangler pages secret put PAINEL_SENHA --project-name calendario-chris
 ```
 
-4. O middleware compara o que a pessoa digita com `PAINEL_SENHA`. Se estiver certa, grava um cookie `HttpOnly`, `Secure` e `SameSite=Lax`, assinado com HMAC usando essa mesma senha, válido por 30 dias. Sem o cookie, HTML, `data.json` e o resto do site respondem a página «Senha».
-5. O arquivo `_headers` deixa `data.json`, `index.html`, `app.js` e `styles.css` sem cache longo.
+3. O worker compara o que a pessoa digita com `PAINEL_SENHA`. Se estiver certa, grava um cookie `HttpOnly`, `Secure` e `SameSite=Lax`, assinado com HMAC usando essa mesma senha, válido por 30 dias. Sem o cookie, HTML, `data.json` e o resto do site respondem a página «Senha».
+4. O arquivo `_headers` deixa `data.json`, `index.html`, `app.js` e `styles.css` sem cache longo.
 
 Sem `PAINEL_SENHA`, o Pages recusa todo mundo.
 

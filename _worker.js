@@ -1,3 +1,4 @@
+// Uploaded as-is by Cloudflare Pages. Do not import Node modules.
 const COOKIE = "painel";
 const MAX_AGE = 60 * 60 * 24 * 30;
 
@@ -143,37 +144,38 @@ function html(status, message) {
   });
 }
 
-export async function onRequest(context) {
-  const { request, env, next } = context;
-  const secret = env.PAINEL_SENHA;
-  if (!secret) return html(503, "O painel ainda não tem senha configurada.");
+export default {
+  async fetch(request, env) {
+    const secret = env.PAINEL_SENHA;
+    if (!secret) return html(503, "O painel ainda não tem senha configurada.");
 
-  if (await sessionValid(request, secret)) return next();
+    if (await sessionValid(request, secret)) return env.ASSETS.fetch(request);
 
-  if (request.method === "POST") {
-    let given = "";
-    try {
-      const form = await request.formData();
-      given = String(form.get("senha") || "");
-    } catch (err) {
-      given = "";
+    if (request.method === "POST") {
+      let given = "";
+      try {
+        const form = await request.formData();
+        given = String(form.get("senha") || "");
+      } catch (err) {
+        given = "";
+      }
+      if (given && await passwordsMatch(given, secret)) {
+        const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
+        const payload = "v1." + exp;
+        const token = payload + "." + await hmac(secret, payload);
+        const back = new URL(request.url);
+        const headers = new Headers();
+        headers.set("location", back.pathname + back.search);
+        headers.set(
+          "set-cookie",
+          COOKIE + "=" + token + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + MAX_AGE
+        );
+        headers.set("cache-control", "no-store");
+        return new Response(null, { status: 303, headers });
+      }
+      return html(401, "Senha incorreta.");
     }
-    if (given && await passwordsMatch(given, secret)) {
-      const exp = Math.floor(Date.now() / 1000) + MAX_AGE;
-      const payload = "v1." + exp;
-      const token = payload + "." + await hmac(secret, payload);
-      const back = new URL(request.url);
-      const headers = new Headers();
-      headers.set("location", back.pathname + back.search);
-      headers.set(
-        "set-cookie",
-        COOKIE + "=" + token + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=" + MAX_AGE
-      );
-      headers.set("cache-control", "no-store");
-      return new Response(null, { status: 303, headers });
-    }
-    return html(401, "Senha incorreta.");
-  }
 
-  return html(401, "");
-}
+    return html(401, "");
+  },
+};
