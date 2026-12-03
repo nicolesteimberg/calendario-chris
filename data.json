@@ -2582,5 +2582,26 @@
       "kind": "Motion",
       "note": "Sem vídeo por enquanto: não há áudio novo na fila do motion. A rotina confere a pasta do Drive às 18h; se chegar áudio, o motion sai às 21h. Não conta como previsto."
     }
-  ]
+  ],
+  "meta": {
+    "titulo": "Desafio 1000 Reels",
+    "alvo": 1000,
+    "inicio": "2026-12-03",
+    "fim": "2027-12-02",
+    "dias": [
+      {"data": "2026-12-03", "reels": 7, "carrosseis": 3, "fotos": 1, "teste": 2},
+      {"data": "2026-12-04", "reels": 4, "carrosseis": 0, "fotos": 2, "teste": 1}
+    ]
+  },
+  "negocio": {
+    "mes": "2026-12",
+    "faturamento": 424242.42,
+    "vendas": 6,
+    "leads": 80,
+    "reunioes": 12,
+    "dias": [
+      {"data": "2026-12-03", "leads": 11, "reunioes": 2, "vendas": 1, "valor": 77777},
+      {"data": "2026-12-04", "leads": 5, "reunioes": 1, "vendas": 0, "valor": 0}
+    ]
+  }
 }

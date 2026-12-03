@@ -38,6 +38,9 @@
     open: {},
     today: "",
     now: "",
+    query: "",
+    metaMonth: "",
+    goal: "",
   };
 
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -127,8 +130,8 @@
   function logoYouTube(size) {
     const s = size || 16;
     const svg = svgEl("svg", { width: s, height: s, viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#FF0000" }),
-      svgEl("path", { d: "M10 8.2l6.5 3.8L10 15.8V8.2z", fill: "#fff" }),
+      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#F2A93B" }),
+      svgEl("path", { d: "M10 8.2l6.5 3.8L10 15.8V8.2z", fill: "#060606" }),
     ]);
     const wrap = el("span", { class: "logo" });
     wrap.appendChild(svg);
@@ -138,12 +141,9 @@
     const s = size || 16;
     const note = "M16.2 5.2v9.05a3.65 3.65 0 1 1-2.15-3.32V8.15c1.05.7 2.3 1.15 3.65 1.25V5.2h-1.5z";
     const svg = svgEl("svg", { width: s, height: s, viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#0F0F0F" }),
+      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#F3EEE3" }),
+      svgEl("path", { d: note, fill: "#060606" }),
     ]);
-    const g1 = svgEl("g", { transform: "translate(-0.9,0.7)" }, [svgEl("path", { d: note, fill: "#25F4EE" })]);
-    const g2 = svgEl("g", { transform: "translate(0.9,-0.7)" }, [svgEl("path", { d: note, fill: "#FE2C55" })]);
-    svg.appendChild(g1); svg.appendChild(g2);
-    svg.appendChild(svgEl("path", { d: note, fill: "#fff" }));
     const wrap = el("span", { class: "logo" });
     wrap.appendChild(svg);
     return wrap;
@@ -160,14 +160,14 @@
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "linear-gradient(135deg, #E1306C 0%, #C13584 48%, #F77737 100%)",
+        background: "linear-gradient(135deg, #F2A93B 0%, #C4842A 100%)",
         flexShrink: "0",
       },
     });
     const svg = svgEl("svg", { width: icon, height: icon, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, [
-      svgEl("rect", { x: 4, y: 4, width: 16, height: 16, rx: 5, stroke: "#fff", "stroke-width": 2 }),
-      svgEl("circle", { cx: 12, cy: 12, r: 3.6, stroke: "#fff", "stroke-width": 2 }),
-      svgEl("circle", { cx: 16.6, cy: 7.4, r: 1.15, fill: "#fff" }),
+      svgEl("rect", { x: 4, y: 4, width: 16, height: 16, rx: 5, stroke: "#060606", "stroke-width": 2 }),
+      svgEl("circle", { cx: 12, cy: 12, r: 3.6, stroke: "#060606", "stroke-width": 2 }),
+      svgEl("circle", { cx: 16.6, cy: 7.4, r: 1.15, fill: "#060606" }),
     ]);
     span.appendChild(svg);
     return span;
@@ -179,12 +179,9 @@
   }
 
   function statusColor(status, light) {
-    if (light) return "#FFFFFF";
-    if (status === "publicado") return "#3D451C";
-    if (status === "falhou") return "#B00020";
-    if (status === "bloqueado" || status === "atencao") return "#4A4A4A";
-    if (status === "vazio") return "#4A4A4A";
-    return "#623700";
+    if (light) return "#060606";
+    if (status === "publicado" || status === "agendado" || status === "rotina") return "#F2A93B";
+    return "#F3EEE3";
   }
   function statusMark(status, size, light) {
     const s = size || 13;
@@ -268,7 +265,12 @@
   }
 
   function visiblePosts() {
-    return (state.data.posts || []).filter((p) => state.enabled[p.platform]).slice().sort(sortPosts);
+    const q = (state.query || "").trim().toLowerCase();
+    return (state.data.posts || []).filter((p) => state.enabled[p.platform]).filter((p) => {
+      if (!q) return true;
+      const blob = [p.title, p.kind, p.note, p.date, p.time, p.platform, PLATFORM_LABEL[p.platform]].join(" ").toLowerCase();
+      return blob.includes(q);
+    }).slice().sort(sortPosts);
   }
 
   function chip(label, active, onClick) {
@@ -317,7 +319,7 @@
       const mark = el("span", { class: "check plat-" + p + (checked ? " on" : "") });
       if (checked) {
         const svg = svgEl("svg", { width: 10, height: 10, viewBox: "0 0 16 16", "aria-hidden": "true" }, [
-          svgEl("path", { d: "M3.5 8.2l3 3.1 6-6.6", stroke: "#fff", "stroke-width": 2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }),
+          svgEl("path", { d: "M3.5 8.2l3 3.1 6-6.6", stroke: "#060606", "stroke-width": 2, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }),
         ]);
         mark.appendChild(svg);
       }
@@ -633,13 +635,93 @@
     return wrap;
   }
 
-  function render() {
-    const root = document.getElementById("app");
-    const clock = nowInBRT();
-    state.today = clock.date;
-    state.now = clock.time;
-    if (!state.cursor) state.cursor = state.today;
+  function currentTab() {
+    return location.hash === "#meta" ? "meta" : "calendario";
+  }
 
+  function railIcon(kind) {
+    if (kind === "meta") {
+      return svgEl("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, [
+        svgEl("circle", { cx: 12, cy: 12, r: 8, stroke: "currentColor", "stroke-width": 1.8 }),
+        svgEl("circle", { cx: 12, cy: 12, r: 4, stroke: "currentColor", "stroke-width": 1.8 }),
+        svgEl("circle", { cx: 12, cy: 12, r: 1.4, fill: "currentColor" }),
+      ]);
+    }
+    return svgEl("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", "aria-hidden": "true" }, [
+      svgEl("rect", { x: 3.5, y: 5, width: 17, height: 15, rx: 3, stroke: "currentColor", "stroke-width": 1.8 }),
+      svgEl("path", { d: "M3.5 9.5h17M8 3.5v3M16 3.5v3", stroke: "currentColor", "stroke-width": 1.8, "stroke-linecap": "round" }),
+    ]);
+  }
+
+  function railButton(id, label) {
+    const active = currentTab() === id;
+    const btn = el("button", {
+      type: "button",
+      class: "rail-btn" + (active ? " active" : ""),
+      "aria-label": label,
+      "data-tip": label,
+      onClick: () => { location.hash = id; },
+    }, [railIcon(id), el("span", { class: "rail-label", text: label })]);
+    if (active) btn.setAttribute("aria-current", "page");
+    return btn;
+  }
+
+  function renderRail(extraClass) {
+    return el("nav", { class: "rail " + (extraClass || ""), "aria-label": "Seções" }, [
+      railButton("calendario", "Calendário"),
+      railButton("meta", "Meta"),
+    ]);
+  }
+
+  function kpiCard(value, label, sub, extra) {
+    return el("article", { class: "card kpi" + (extra ? " " + extra : "") }, [
+      el("div", { class: "kpi-value", text: value }),
+      el("div", { class: "kpi-label", text: label }),
+      sub ? el("div", { class: "kpi-sub", text: sub }) : null,
+    ]);
+  }
+
+  function gaugeCard(pct, label, sub) {
+    const p = Math.max(0, Math.min(100, pct));
+    const r = 46;
+    const arc = Math.PI * r;
+    const dash = (p / 100) * arc;
+    const gid = "gauge-" + Math.random().toString(36).slice(2, 8);
+    const svg = svgEl("svg", { class: "gauge", viewBox: "0 0 120 74", "aria-hidden": "true" });
+    const defs = svgEl("defs");
+    const grad = svgEl("linearGradient", { id: gid, x1: "0", x2: "1", y1: "1", y2: "0" });
+    grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#8A5A16" }));
+    grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#F2A93B" }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+    const d = "M14 62 A46 46 0 0 1 106 62";
+    svg.appendChild(svgEl("path", { d, fill: "none", stroke: "rgba(243,238,227,0.16)", "stroke-width": 10, "stroke-linecap": "round" }));
+    svg.appendChild(svgEl("path", { d, fill: "none", stroke: "url(#" + gid + ")", "stroke-width": 10, "stroke-linecap": "round", "stroke-dasharray": dash.toFixed(2) + " " + arc.toFixed(2) }));
+    const card = el("article", { class: "card kpi gauge-card" }, [
+      svg,
+      el("div", { class: "gauge-pct", text: Math.round(p) + "%" }),
+      el("div", { class: "kpi-label", text: label }),
+      sub ? el("div", { class: "kpi-sub", text: sub }) : null,
+    ]);
+    return card;
+  }
+
+  function renderCalendarKpis(posts) {
+    const todayList = posts.filter((p) => p.date === state.today);
+    const t = tally(todayList);
+    const monthKey = state.cursor.slice(0, 7);
+    const monthReal = posts.filter((p) => p.date.slice(0, 7) === monthKey && isRealPost(p));
+    const onAir = monthReal.filter((p) => p.status === "publicado").length;
+    const pct = monthReal.length ? Math.round((100 * onAir) / monthReal.length) : 0;
+    return el("section", { class: "bento", "aria-label": "Indicadores" }, [
+      kpiCard(String(t.saiu.length), "Saíram hoje", "já estão no ar"),
+      kpiCard(String(t.previsto.length), "Previstos hoje", "agendados e rotina"),
+      gaugeCard(pct, "No ar neste mês", onAir + " de " + monthReal.length + " peças reais"),
+      kpiCard(String(t.falhou.length + t.bloqueado.length + t.conferir.length), "Para conferir", "falhas, bloqueios e horário passado"),
+    ]);
+  }
+
+  function renderCalendar() {
     const posts = visiblePosts();
     const selectedPost = posts.find((p) => p.id === state.selected) || null;
     const week0 = weekStart(state.cursor);
@@ -649,39 +731,35 @@
       : state.view === "semana"
         ? fmtDay(weekDays[0]).slice(0, 5) + " – " + fmtDay(weekDays[6])
         : fmtLong(state.cursor);
-
     const byDate = {};
     posts.forEach((p) => { (byDate[p.date] ||= []).push(p); });
 
-    const page = el("div", { class: "page" });
-    const top = el("div", { class: "topbar" });
-    const left = el("div", { style: { display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" } }, [
-      el("div", { class: "nav-group" }, [
-        navBtn("‹", () => {
-          if (state.view === "mes") state.cursor = addMonths(state.cursor, -1);
-          else if (state.view === "semana") state.cursor = addDays(state.cursor, -7);
-          else state.cursor = addDays(state.cursor, -1);
-          render();
-        }, "Anterior"),
-        el("div", { class: "header-label", text: headerLabel }),
-        navBtn("›", () => {
-          if (state.view === "mes") state.cursor = addMonths(state.cursor, 1);
-          else if (state.view === "semana") state.cursor = addDays(state.cursor, 7);
-          else state.cursor = addDays(state.cursor, 1);
-          render();
-        }, "Próximo"),
-      ]),
-      chip("Hoje", state.cursor === state.today, () => { state.cursor = state.today; render(); }),
-    ]);
-    const views = el("div", { class: "view-toggle" }, [
+    const page = el("div", { class: "cal-page" });
+    const toolbar = el("div", { class: "cal-toolbar" });
+    toolbar.appendChild(el("div", { class: "nav-group" }, [
+      navBtn("‹", () => {
+        if (state.view === "mes") state.cursor = addMonths(state.cursor, -1);
+        else if (state.view === "semana") state.cursor = addDays(state.cursor, -7);
+        else state.cursor = addDays(state.cursor, -1);
+        render();
+      }, "Anterior"),
+      el("div", { class: "header-label", text: headerLabel }),
+      navBtn("›", () => {
+        if (state.view === "mes") state.cursor = addMonths(state.cursor, 1);
+        else if (state.view === "semana") state.cursor = addDays(state.cursor, 7);
+        else state.cursor = addDays(state.cursor, 1);
+        render();
+      }, "Próximo"),
+    ]));
+    toolbar.appendChild(chip("Hoje", state.cursor === state.today, () => { state.cursor = state.today; render(); }));
+    toolbar.appendChild(el("div", { class: "view-toggle" }, [
       chip("Mês", state.view === "mes", () => { state.view = "mes"; render(); }),
       chip("Semana", state.view === "semana", () => { state.view = "semana"; render(); }),
       chip("Dia", state.view === "dia", () => { state.view = "dia"; render(); }),
-    ]);
-    top.appendChild(left);
-    top.appendChild(views);
-    page.appendChild(top);
+    ]));
+    page.appendChild(toolbar);
     page.appendChild(el("div", { class: "updated", text: "Atualizado em " + (state.data.updated || "") }));
+    page.appendChild(renderCalendarKpis(posts));
 
     const layout = el("div", { class: "layout" });
     layout.appendChild(el("aside", { class: "sidebar" }, [
@@ -689,7 +767,6 @@
       renderPlatFilters(),
       renderLegend(),
     ]));
-
     const main = el("div", { class: "main" });
     main.appendChild(renderSummary(posts, weekDays));
     if (state.view === "mes") main.appendChild(renderMonth(byDate));
@@ -698,12 +775,356 @@
     layout.appendChild(main);
     if (selectedPost) layout.appendChild(renderDetail(selectedPost));
     page.appendChild(layout);
+    return page;
+  }
 
-    root.replaceChildren(page);
+  function inclusiveDays(a, b) {
+    if (!a || !b || b < a) return 0;
+    const pa = parts(a);
+    const pb = parts(b);
+    const ms = Date.UTC(pb.y, pb.m - 1, pb.d) - Date.UTC(pa.y, pa.m - 1, pa.d);
+    return Math.round(ms / 86400000) + 1;
+  }
+
+  function monthsInRange(inicio, fim) {
+    const out = [];
+    let cur = monthStart(inicio);
+    const end = monthStart(fim);
+    while (cur <= end && out.length < 36) {
+      out.push(cur);
+      cur = monthStart(addMonths(cur, 1));
+    }
+    return out;
+  }
+
+  function daysOfMonth(iso) {
+    const { y, m } = parts(iso);
+    const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return Array.from({ length: last }, (_, i) => toIso(y, m, i + 1));
+  }
+
+  function dowShort(iso) {
+    return ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][new Date(Date.UTC(parts(iso).y, parts(iso).m - 1, parts(iso).d)).getUTCDay()];
+  }
+
+  function monthPillLabel(iso) {
+    const { m, y } = parts(iso);
+    const names = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    return names[m - 1] + "/" + String(y).slice(2);
+  }
+
+  function fmtCount(n) {
+    const v = Number(n) || 0;
+    return v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+  }
+
+  function signed(n) {
+    const r = Math.round(n);
+    return (r > 0 ? "+" : "") + r.toLocaleString("pt-BR");
+  }
+
+  function renderMeta() {
+    const meta = state.data && state.data.meta;
+    const titulo = (meta && meta.titulo) || "Desafio 1000 Reels";
+    if (!meta || !meta.inicio || !meta.fim || !Number(meta.alvo)) {
+      return el("section", { class: "card meta-empty" }, [
+        el("h2", { text: "Desafio 1000 Reels" }),
+        el("p", { text: "Ainda não há um bloco meta no data.json. Quando os números do desafio forem publicados, o progresso, o ritmo e a tabela diária aparecem aqui." }),
+      ]);
+    }
+    const alvo = Number(meta.alvo);
+    const inicio = meta.inicio;
+    const fim = meta.fim;
+    const today = state.today;
+    const dias = Array.isArray(meta.dias) ? meta.dias : [];
+    const inPeriod = (iso) => iso >= inicio && iso <= fim;
+    const published = dias.reduce((sum, day) => {
+      if (!day || !inPeriod(day.data) || day.data > today) return sum;
+      return sum + (Number(day.reels) || 0) + (Number(day.carrosseis) || 0) + (Number(day.fotos) || 0) + (Number(day.teste) || 0);
+    }, 0);
+    const periodDays = inclusiveDays(inicio, fim) || 1;
+    let elapsed = 0;
+    let daysLeft = 0;
+    if (today < inicio) {
+      elapsed = 0;
+      daysLeft = periodDays;
+    } else if (today > fim) {
+      elapsed = periodDays;
+      daysLeft = 0;
+    } else {
+      elapsed = inclusiveDays(inicio, today);
+      daysLeft = inclusiveDays(today, fim);
+    }
+    const expected = (alvo * elapsed) / periodDays;
+    const ritmo = published - expected;
+    const remaining = Math.max(0, alvo - published);
+    const precisa = daysLeft > 0 ? remaining / daysLeft : null;
+    const media = elapsed > 0 ? published / elapsed : 0;
+    const paceLine = "≈ " + fmtCount(alvo / periodDays) + " por dia no período";
+    let projecao = "Sem ritmo ainda";
+    let projSub = "publique peças para estimar";
+    if (published >= alvo) {
+      projecao = "Meta atingida";
+      projSub = fmtDay(today);
+    } else if (today > fim) {
+      projecao = "Prazo encerrado";
+      projSub = remaining.toLocaleString("pt-BR") + " peças abaixo do alvo";
+    } else if (media > 0) {
+      const extra = Math.ceil(remaining / media);
+      projecao = fmtDay(addDays(today, extra));
+      projSub = "no ritmo atual";
+    }
+    const pct = alvo ? Math.min(100, (100 * published) / alvo) : 0;
+    const byDate = {};
+    dias.forEach((day) => { if (day && day.data) byDate[day.data] = day; });
+    const months = monthsInRange(inicio, fim);
+    if (!state.metaMonth || !months.includes(monthStart(state.metaMonth))) {
+      const prefer = today >= inicio && today <= fim ? today : inicio;
+      state.metaMonth = monthStart(prefer);
+    }
+    const monthDays = daysOfMonth(state.metaMonth);
+    const q = (state.query || "").trim().toLowerCase();
+    const shownDays = monthDays.filter((iso) => !q || iso.includes(q) || fmtDay(iso).toLowerCase().includes(q));
+
+    const head = el("header", { class: "meta-head card" }, [
+      el("h2", { class: "meta-title", text: titulo }),
+      el("p", { class: "meta-period", text: fmtDay(inicio) + " → " + fmtDay(fim) + " · meta: " + alvo.toLocaleString("pt-BR") + " peças (reels + carrosséis + fotos + teste) · " + paceLine }),
+      el("div", { class: "progress-row" }, [
+        el("span", { class: "progress-count", text: published.toLocaleString("pt-BR") + " / " + alvo.toLocaleString("pt-BR") + " peças" }),
+        el("span", { class: "progress-pct", text: Math.round(pct) + "%" }),
+      ]),
+      el("div", { class: "progress-track", "aria-hidden": "true" }, [
+        el("div", { class: "progress-fill", style: { width: pct + "%" } }),
+      ]),
+    ]);
+
+    const kpis = el("section", { class: "bento", "aria-label": "Indicadores do desafio" }, [
+      kpiCard(published.toLocaleString("pt-BR"), "Postagens", "reels + carrosséis + fotos + teste"),
+      gaugeCard(pct, "Do alvo", published.toLocaleString("pt-BR") + " de " + alvo.toLocaleString("pt-BR")),
+      kpiCard(signed(ritmo), "Ritmo vs. meta", "esperado até hoje: " + Math.round(expected).toLocaleString("pt-BR"), ritmo >= 0 ? "kpi-up" : "kpi-down"),
+      kpiCard(precisa == null ? "—" : fmtCount(precisa), "Precisa por dia", daysLeft ? daysLeft + " dias restantes (contando hoje)" : "sem dias restantes"),
+      kpiCard(fmtCount(media), "Média por dia", elapsed ? elapsed + " dias desde o início" : "o período ainda não começou"),
+      kpiCard(projecao, "Projeção de término", projSub),
+    ]);
+
+    const pills = el("div", { class: "month-pills", role: "tablist", "aria-label": "Meses" });
+    months.forEach((iso) => {
+      const on = iso === state.metaMonth;
+      pills.appendChild(el("button", {
+        type: "button",
+        class: "month-pill" + (on ? " active" : ""),
+        role: "tab",
+        "aria-selected": on ? "true" : "false",
+        text: monthPillLabel(iso),
+        onClick: () => { state.metaMonth = iso; render(); },
+      }));
+    });
+
+    const negocio = (state.data && state.data.negocio) || {};
+    const bizByDate = {};
+    (Array.isArray(negocio.dias) ? negocio.dias : []).forEach((day) => { if (day && day.data) bizByDate[day.data] = day; });
+    const cell = (obj, key, kind) => {
+      if (!obj || !Object.prototype.hasOwnProperty.call(obj, key) || obj[key] == null || obj[key] === "") return null;
+      const n = Number(obj[key]);
+      if (!Number.isFinite(n)) return null;
+      return kind === "money" ? n : n;
+    };
+    const showInt = (n) => (n == null ? "—" : String(n));
+    const totals = { reels: 0, carrosseis: 0, fotos: 0, teste: 0, leads: 0, reunioes: 0, vendas: 0, valor: 0 };
+    const seen = { reels: false, carrosseis: false, fotos: false, teste: false, leads: false, reunioes: false, vendas: false, valor: false };
+    const body = el("tbody");
+    shownDays.forEach((iso) => {
+      const day = byDate[iso];
+      const biz = bizByDate[iso];
+      const reels = day ? cell(day, "reels") : 0;
+      const carrosseis = day ? cell(day, "carrosseis") : 0;
+      const fotos = day ? cell(day, "fotos") : 0;
+      const teste = day ? cell(day, "teste") : 0;
+      const leads = cell(biz, "leads");
+      const reunioes = cell(biz, "reunioes");
+      const vendas = cell(biz, "vendas");
+      const valor = cell(biz, "valor", "money");
+      [["reels", reels], ["carrosseis", carrosseis], ["fotos", fotos], ["teste", teste], ["leads", leads], ["reunioes", reunioes], ["vendas", vendas], ["valor", valor]].forEach(([k, v]) => {
+        if (v != null) { totals[k] += v; seen[k] = true; }
+      });
+      const content = [reels, carrosseis, fotos, teste].reduce((s, v) => s + (v || 0), 0);
+      const weekend = dowShort(iso) === "sáb" || dowShort(iso) === "dom";
+      body.appendChild(el("tr", { class: (iso === today ? "is-today" : "") + (weekend ? " is-weekend" : "") + (content ? "" : " is-zero") }, [
+        el("th", { scope: "row", text: fmtDay(iso).slice(0, 5) + " " + dowShort(iso) }),
+        el("td", { text: showInt(reels) }),
+        el("td", { text: showInt(carrosseis) }),
+        el("td", { text: showInt(fotos) }),
+        el("td", { text: showInt(teste) }),
+        el("td", { class: "total", text: [reels, carrosseis, fotos, teste].some((v) => v == null) && day ? "—" : String([reels, carrosseis, fotos, teste].reduce((s, v) => s + (v || 0), 0)) }),
+        el("td", { text: showInt(leads) }),
+        el("td", { text: showInt(reunioes) }),
+        el("td", { text: showInt(vendas) }),
+        el("td", { class: "money", text: valor == null ? "—" : fmtBRL(valor) }),
+      ]));
+    });
+    const grand = ["reels", "carrosseis", "fotos", "teste"].reduce((s, k) => s + totals[k], 0);
+    const sumCell = (key, money) => {
+      if (!seen[key]) return "—";
+      return money ? fmtBRL(totals[key]) : String(totals[key]);
+    };
+    const foot = el("tfoot", {}, [
+      el("tr", {}, [
+        el("th", { scope: "row", text: "Total do mês" }),
+        el("td", { text: sumCell("reels") }),
+        el("td", { text: sumCell("carrosseis") }),
+        el("td", { text: sumCell("fotos") }),
+        el("td", { text: sumCell("teste") }),
+        el("td", { class: "total", text: String(grand) }),
+        el("td", { text: sumCell("leads") }),
+        el("td", { text: sumCell("reunioes") }),
+        el("td", { text: sumCell("vendas") }),
+        el("td", { class: "money", text: sumCell("valor", true) }),
+      ]),
+    ]);
+    const headers = ["Data", "Reels", "Carrosséis", "Fotos", "Reel teste", "Total", "Leads", "Reuniões", "Vendas", "Valor"];
+    const table = el("table", { class: "meta-table" }, [
+      el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { text: h })))]),
+      body,
+      foot,
+    ]);
+    const tableCard = el("section", { class: "card table-card" }, [
+      el("h3", { class: "card-kicker", text: monthTitle(state.metaMonth) }),
+      pills,
+      el("div", { class: "table-scroll" }, [table]),
+    ]);
+    return el("div", { class: "meta-page" }, [head, kpis, renderNegocio(negocio), tableCard]);
+  }
+
+  function numField(obj, key) {
+    if (!obj || !Object.prototype.hasOwnProperty.call(obj, key) || obj[key] == null || obj[key] === "") return null;
+    const n = Number(obj[key]);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function fmtBRL(n) {
+    return Number(n).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+
+  function fmtPct(n) {
+    return (n * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+  }
+
+  function parseMoney(raw) {
+    if (raw == null || String(raw).trim() === "") return null;
+    let t = String(raw).replace(/[^\d,.-]/g, "");
+    if (t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", ".");
+    else if (t.includes(",")) t = t.replace(",", ".");
+    const n = Number(t);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+
+  function renderNegocio(negocio) {
+    const fat = numField(negocio, "faturamento");
+    const vendas = numField(negocio, "vendas");
+    const leads = numField(negocio, "leads");
+    const reunioes = numField(negocio, "reunioes");
+    const ticket = fat != null && vendas > 0 ? fat / vendas : null;
+    const taxaLR = leads > 0 && reunioes != null ? reunioes / leads : null;
+    const taxaRV = reunioes > 0 && vendas != null ? vendas / reunioes : null;
+    const mes = negocio && negocio.mes ? negocio.mes : null;
+    const mesLabel = mes && /^\d{4}-\d{2}$/.test(mes) ? monthTitle(mes + "-01") : "mês não informado";
+    const want = parseMoney(state.goal);
+    const vendasNeed = want != null && ticket ? want / ticket : null;
+    const reunioesNeed = vendasNeed != null && taxaRV ? vendasNeed / taxaRV : null;
+    const leadsNeed = reunioesNeed != null && taxaLR ? reunioesNeed / taxaLR : null;
+    let explain = "Informe um valor para ver quantas vendas, reuniões e leads o ritmo deste mês pediria.";
+    if (want != null && ticket == null) explain = "Falta faturamento ou vendas no mês para calcular o ticket.";
+    else if (want != null && vendasNeed != null) {
+      explain = "Para faturar " + fmtBRL(want) + " no mês, com o ticket e as taxas de agora, seriam cerca de " +
+        fmtCount(vendasNeed) + " vendas, " +
+        (reunioesNeed == null ? "—" : fmtCount(reunioesNeed)) + " reuniões e " +
+        (leadsNeed == null ? "—" : fmtCount(leadsNeed)) + " leads.";
+    }
+    const input = el("input", {
+      class: "goal-input",
+      type: "text",
+      inputmode: "decimal",
+      placeholder: "Ex.: 84000",
+      value: state.goal || "",
+      "aria-label": "Quanto você quer faturar por mês?",
+      onInput: (e) => { state.goal = e.target.value; render(); },
+    });
+    return el("section", { class: "negocio", "aria-label": "Negócio" }, [
+      el("h2", { class: "section-title", text: "Negócio" }),
+      el("p", { class: "section-sub", text: "Números de " + mesLabel + ". Campos ausentes ficam como —." }),
+      el("div", { class: "card goal-card" }, [
+        el("label", { class: "goal-label", text: "Quanto você quer faturar por mês?" }),
+        input,
+        el("p", { class: "goal-explain", text: explain }),
+      ]),
+      el("div", { class: "bento" }, [
+        kpiCard(fat == null ? "—" : fmtBRL(fat), "Faturamento no mês", mesLabel),
+        kpiCard(vendas == null ? "—" : String(vendas), "Vendas no mês", ticket == null ? "ticket —" : "ticket " + fmtBRL(ticket)),
+        kpiCard(ticket == null ? "—" : fmtBRL(ticket), "Ticket médio", "faturamento ÷ vendas"),
+        kpiCard(leads == null ? "—" : String(leads), "Leads novos", taxaLR == null ? "taxa —" : fmtPct(taxaLR) + " viram reunião"),
+        kpiCard(reunioes == null ? "—" : String(reunioes), "Reuniões marcadas", taxaRV == null ? "taxa —" : fmtPct(taxaRV) + " viram venda"),
+        kpiCard(taxaLR == null ? "—" : fmtPct(taxaLR), "Taxa lead→reunião", leads == null || reunioes == null ? "faltam números" : leads + " leads · " + reunioes + " reuniões"),
+        kpiCard(taxaRV == null ? "—" : fmtPct(taxaRV), "Taxa reunião→venda", reunioes == null || vendas == null ? "faltam números" : reunioes + " reuniões · " + vendas + " vendas"),
+      ]),
+    ]);
+  }
+
+  function renderTopbar() {
+    const tab = currentTab();
+    const bar = el("header", { class: "topbar" });
+    bar.appendChild(el("div", { class: "brand-block" }, [
+      el("p", { class: "eyebrow", text: tab === "meta" ? "Desafio" : "Painel" }),
+      el("h1", { text: tab === "meta" ? "Meta" : (state.data.title || "Calendário") }),
+    ]));
+    const search = el("label", { class: "search-pill" }, [
+      el("span", { class: "search-icon", "aria-hidden": "true", text: "⌕" }),
+    ]);
+    const input = el("input", {
+      class: "search-input",
+      type: "search",
+      placeholder: tab === "meta" ? "Buscar dia" : "Buscar postagem",
+      value: state.query || "",
+      "aria-label": tab === "meta" ? "Buscar dia na tabela" : "Buscar postagem",
+      onInput: (e) => { state.query = e.target.value; render(); },
+    });
+    search.appendChild(input);
+    bar.appendChild(search);
+    bar.appendChild(el("div", { class: "avatar", title: "Chris", text: "CS" }));
+    return bar;
+  }
+
+  function render() {
+    const clock = nowInBRT();
+    state.today = clock.date;
+    state.now = clock.time;
+    if (!state.cursor) state.cursor = state.today;
+    const shell = el("div", { class: "shell" });
+    shell.appendChild(renderRail("rail-side"));
+    const workspace = el("div", { class: "workspace" });
+    workspace.appendChild(renderTopbar());
+    workspace.appendChild(currentTab() === "meta" ? renderMeta() : renderCalendar());
+    shell.appendChild(workspace);
+    shell.appendChild(renderRail("rail-mobile"));
+    const root = document.getElementById("app");
+    const prev = document.activeElement;
+    const keepSearch = prev && prev.classList && prev.classList.contains("search-input");
+    const keepGoal = prev && prev.classList && prev.classList.contains("goal-input");
+    const caret = (keepSearch || keepGoal) ? prev.selectionStart : null;
+    root.replaceChildren(shell);
+    const next = keepGoal ? root.querySelector(".goal-input") : keepSearch ? root.querySelector(".search-input") : null;
+    if (next) {
+      next.focus();
+      const pos = caret == null ? next.value.length : caret;
+      try { next.setSelectionRange(pos, pos); } catch (e) { /* alguns tipos de campo não aceitam seleção */ }
+    }
   }
 
   function boot() {
     const root = document.getElementById("app");
+    if (!location.hash || (location.hash !== "#calendario" && location.hash !== "#meta")) {
+      history.replaceState(null, "", location.pathname + location.search + "#calendario");
+    }
+    window.addEventListener("hashchange", render);
     fetch("data.json", { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error("HTTP " + r.status);

@@ -1,37 +1,78 @@
-# Calendário de postagens do Chris
+# Painel do Chris
 
-Site estático do calendário de postagens no YouTube, TikTok e Instagram (conta de teste e reels). É a versão pública da página interna, no estilo do Google Agenda: vista de mês com totais, grade de horas no dia e na semana, e filtros por plataforma.
+Site estático com duas abas: o calendário de postagens e o desafio de 1000 reels, com um resumo de negócio no mesmo painel. Não há etapa de build nem rastreador externo. A fonte é Helvetica do sistema.
 
-Não há senha. Quem tiver o endereço vê o calendário. Por isso o `data.json` só leva título, plataforma, horário, status, links públicos e notas curtas. Sem chaves, IDs de conta, IDs internos de agendamento ou caminhos de arquivo.
+O endereço oficial é o Cloudflare Pages. Lá o site inteiro, inclusive o `data.json`, pede uma senha compartilhada. O GitHub Pages não executa essa proteção: desligue o GitHub Pages depois da migração, para o `data.json` não ficar público.
 
-Repositório previsto: `https://github.com/nicolesteimberg/calendario-chris`
-Endereço previsto do site: `https://nicolesteimberg.github.io/calendario-chris/`
+## Abas
 
-## Arquivos no repositório público
+- **Calendário** (`#calendario`): mês, semana e dia, filtros por plataforma, resumo de hoje e da semana, detalhe do post.
+- **Meta** (`#meta`): progresso do desafio e a seção Negócio.
 
-- `index.html`, `app.js`, `styles.css` — o site (sem etapa de build e sem bibliotecas, só a fonte Inter do Google Fonts).
-- `data.json` — os posts já filtrados para o público.
-- `.nojekyll` — para o GitHub Pages não processar os arquivos.
-- `README.md` — este arquivo.
+No celular a barra da esquerda vira a barra de baixo.
 
-O script `build_data.py` fica só na máquina da operação e **não entra** no repositório público: ele contém caminhos internos das fontes locais.
+## Arquivos
 
-## Como atualizar o data.json (máquina da operação)
+- `index.html`, `app.js`, `styles.css` — o painel.
+- `data.json` — calendário, `meta` e `negocio`.
+- `wrangler.toml` — Cloudflare Pages, saída na raiz.
+- `functions/_middleware.js` — senha do site no Pages. A senha não está no arquivo.
+- `_headers` — cache. O `data.json` não fica em cache.
+- `.nojekyll` — o GitHub Pages não processa o site.
+- `docs/ARQUITETURA.md` — como a tela e as contas funcionam.
 
-No computador que tem as fontes da operação (ledger dos cortes, logs, filas e status dos reels longos):
+O script que monta o `data.json` fica só na máquina da operação e não entra neste repositório.
 
-```bash
-cd calendario-site
-python3 build_data.py
+## data.json
+
+O calendário continua com `title`, `timezone`, `window`, `updated` e `posts`. Cada post tem `id`, `date`, `time`, `platform`, `title`, `status`, `pill`, `kind` e, quando existem, `link` e `note`.
+
+`meta` é o desafio. Todas as peças contam: reels, carrosséis, fotos e reel teste.
+
+```json
+{
+  "titulo": "Desafio 1000 Reels",
+  "alvo": 1000,
+  "inicio": "2026-12-03",
+  "fim": "2027-12-02",
+  "dias": [
+    {"data": "2026-12-03", "reels": 0, "carrosseis": 0, "fotos": 0, "teste": 0}
+  ]
+}
 ```
 
-O script só lê arquivos locais. Ele não chama API de redes e não grava dado interno no `data.json`. Se um caminho estiver em outro lugar, use as variáveis `CAL_LEDGER`, `CAL_LOGS`, `CAL_META_DIR`, `CAL_FILA_GAVETA`, `CAL_FILA_MOTION` e `CAL_REELS_LONGOS`.
+`negocio` é o mês comercial. Campo ausente aparece como —.
 
-## Como republicar o data.json
+```json
+{
+  "mes": "2026-12",
+  "faturamento": 0,
+  "vendas": 0,
+  "leads": 0,
+  "reunioes": 0,
+  "dias": [
+    {"data": "2026-12-03", "leads": 0, "reunioes": 0, "vendas": 0, "valor": 0}
+  ]
+}
+```
 
-Depois de gerar o arquivo novo, atualize só o `data.json` na raiz da branch `main` do repositório `nicolesteimberg/calendario-chris`. O GitHub Pages passa a mostrar a revisão em alguns minutos. O site não se atualiza sozinho a cada post.
+O bloco `meta` e o bloco `negocio` que estão no arquivo hoje são amostra, com números redondos e irreais. O gerador da operação substitui os dois.
 
-Pelo conector `cursor-github` isso ainda não é possível: o conector não tem ferramenta para criar ou atualizar arquivos (`create_or_update_file`, `push_files` ou equivalente). Também não tem ferramenta para criar o repositório nem para ligar o GitHub Pages. Enquanto essas ferramentas não existirem, a republicação é um commit local seguido de push:
+Se `meta` não vier no arquivo, a aba mostra um estado vazio.
+
+## Como os números saem
+
+- **Postagens**: soma de reels, carrosséis, fotos e teste dentro do período.
+- **Ritmo vs. meta**: postagens menos o que seria esperado até hoje, em linha reta do início ao fim.
+- **Precisa por dia**: o que falta dividido pelos dias que restam, contando hoje.
+- **Média por dia**: postagens divididas pelos dias já decorridos, contando hoje.
+- **Projeção de término**: hoje mais os dias que a média atual levaria para completar o alvo.
+- **Negócio**: faturamento, vendas, ticket (faturamento ÷ vendas), leads, reuniões e as duas taxas do mês.
+- A pergunta «Quanto você quer faturar por mês?» usa o ticket e as taxas deste mês para estimar vendas, reuniões e leads. Não grava nada.
+
+## Como atualizar os dados
+
+Na máquina da operação, gere um `data.json` novo e substitua o arquivo na raiz da `main`. Não envie script de build, snapshot, chave, ID de conta ou caminho interno.
 
 ```bash
 git add data.json
@@ -39,35 +80,31 @@ git commit -m "Atualiza o calendário de postagens"
 git push origin main
 ```
 
-Não reenvie `build_data.py`, caminhos internos, IDs de conta ou chaves.
+## Cloudflare Pages
 
-## Como publicar no GitHub Pages
+O endereço oficial do painel é o projeto Cloudflare Pages. O GitHub Pages não roda `functions/_middleware.js`, então lá o `data.json` sairia sem senha. Depois de migrar, desligue o GitHub Pages deste repositório.
 
-1. Crie o repositório público `calendario-chris` na conta `nicolesteimberg`.
-2. Envie na raiz da branch `main` os arquivos públicos listados acima (sem o `build_data.py`).
-3. Em Settings → Pages, escolha a branch `main` e a pasta `/` (raiz).
-4. O endereço fica `https://nicolesteimberg.github.io/calendario-chris/`.
+1. Crie um projeto Pages apontando para este repositório.
+2. A configuração já está em `wrangler.toml`: o nome é `calendario-chris` e a pasta publicada é a raiz (`.`). Não há comando de build.
+3. Grave a senha como segredo do Pages. O comando pede o valor no terminal. Não coloque a senha no código, no Git nem neste README.
 
-Para testar na máquina, sem publicar:
+```bash
+npx wrangler pages secret put PAINEL_SENHA --project-name calendario-chris
+```
+
+4. O middleware compara o que a pessoa digita com `PAINEL_SENHA`. Se estiver certa, grava um cookie `HttpOnly`, `Secure` e `SameSite=Lax`, assinado com HMAC usando essa mesma senha, válido por 30 dias. Sem o cookie, HTML, `data.json` e o resto do site respondem a página «Senha».
+5. O arquivo `_headers` deixa `data.json`, `index.html`, `app.js` e `styles.css` sem cache longo.
+
+Sem `PAINEL_SENHA`, o Pages recusa todo mundo.
+
+## Pré-visualização local
+
+O servidor local não aplica a senha. A proteção só existe no Cloudflare Pages.
 
 ```bash
 python3 -m http.server 8080
 ```
 
-Abra `http://127.0.0.1:8080`. Abrir o `index.html` direto no disco não carrega o `data.json`.
+Abra `http://127.0.0.1:8080/#calendario` e `http://127.0.0.1:8080/#meta`. Abrir o `index.html` direto no disco não carrega o `data.json`.
 
-## Como ler o resumo
-
-No topo há dois blocos, **Hoje** e **Semana** (a semana que está na tela), com um cartão por plataforma:
-
-- **Saíram**: posts que já estão no ar.
-- **Previstos**: agendados (no Zernio ou direto no YouTube, como os Shorts privados com data para virar públicos) + horários da rotina (fila do TikTok 18h e 22h em dias úteis) que ainda vão sair.
-- **Falharam**: houve tentativa e o post não foi ao ar.
-- **Bloqueados**: nem chegaram a ser enviados (ex.: conexão do YouTube expirada).
-- **Horário passou**: estava agendado/previsto, o horário já passou e o site ainda não foi atualizado.
-
-Horários sem vídeo (motion sem áudio, dia sem corte) aparecem no calendário, mas não entram nas contas. Clique num número para ver os posts. Os cartões respeitam o filtro de plataformas.
-
-## Horário
-
-Datas e horários estão em America/São Paulo (BRT, GMT-3). A linha vermelha da vista Dia/Semana usa a hora atual nesse fuso.
+Datas e horários do calendário estão em America/São Paulo.
