@@ -65,41 +65,41 @@ function loginPage(message) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <title>Senha · Painel do Chris</title>
   <style>
-    :root { color-scheme: dark; }
+    :root { color-scheme: light; }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       display: grid;
       place-items: center;
-      padding: 24px;
+      padding: calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       background:
-        radial-gradient(700px 380px at 20% 0%, rgba(242, 169, 59, 0.18), transparent 60%),
-        #060606;
-      color: #F3EEE3;
+        radial-gradient(700px 380px at 20% 0%, rgba(242, 169, 59, 0.28), transparent 58%),
+        #F3EEE3;
+      color: #060606;
       font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
     }
     form {
       width: min(420px, 100%);
       padding: 28px 24px;
       border-radius: 24px;
-      border: 1px solid rgba(243, 238, 227, 0.16);
-      background: rgba(243, 238, 227, 0.06);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(6, 6, 6, 0.12);
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 16px 40px rgba(6, 6, 6, 0.08);
     }
-    p.olho { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(243, 238, 227, 0.62); }
+    p.olho { margin: 0; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #3A342C; }
     h1 { margin: 6px 0 18px; font-size: 32px; letter-spacing: -0.03em; }
     label { display: block; font-weight: 700; margin-bottom: 8px; }
     input {
       width: 100%;
       height: 48px;
       border-radius: 14px;
-      border: 1px solid rgba(243, 238, 227, 0.16);
-      background: rgba(6, 6, 6, 0.55);
-      color: #F3EEE3;
+      border: 1px solid #5C564E;
+      background: #fff;
+      color: #060606;
       padding: 0 14px;
       font: inherit;
       font-size: 18px;
@@ -107,16 +107,17 @@ function loginPage(message) {
     button {
       margin-top: 16px;
       width: 100%;
-      height: 46px;
+      min-height: 48px;
       border: 0;
       border-radius: 999px;
       background: #F2A93B;
       color: #060606;
       font: inherit;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
     }
-    .erro { color: #F2A93B; font-weight: 700; }
+    .erro { color: #8A5A16; font-weight: 700; }
   </style>
 </head>
 <body>

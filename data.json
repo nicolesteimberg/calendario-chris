@@ -2595,13 +2595,13 @@
   },
   "negocio": {
     "mes": "2026-12",
-    "faturamento": 424242.42,
-    "vendas": 6,
+    "investimento": 111111.11,
     "leads": 80,
-    "reunioes": 12,
+    "vendas": 6,
+    "faturamento": 424242.42,
     "dias": [
-      {"data": "2026-12-03", "leads": 11, "reunioes": 2, "vendas": 1, "valor": 77777},
-      {"data": "2026-12-04", "leads": 5, "reunioes": 1, "vendas": 0, "valor": 0}
+      {"data": "2026-12-03", "investimento": 33333, "leads": 11, "vendas": 1, "valor": 77777},
+      {"data": "2026-12-04", "investimento": 22222, "leads": 5, "vendas": 0, "valor": 0}
     ]
   }
 }

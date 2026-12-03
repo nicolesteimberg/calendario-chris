@@ -141,8 +141,8 @@
     const s = size || 16;
     const note = "M16.2 5.2v9.05a3.65 3.65 0 1 1-2.15-3.32V8.15c1.05.7 2.3 1.15 3.65 1.25V5.2h-1.5z";
     const svg = svgEl("svg", { width: s, height: s, viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#F3EEE3" }),
-      svgEl("path", { d: note, fill: "#060606" }),
+      svgEl("rect", { width: 24, height: 24, rx: 6, fill: "#060606" }),
+      svgEl("path", { d: note, fill: "#F2A93B" }),
     ]);
     const wrap = el("span", { class: "logo" });
     wrap.appendChild(svg);
@@ -180,8 +180,8 @@
 
   function statusColor(status, light) {
     if (light) return "#060606";
-    if (status === "publicado" || status === "agendado" || status === "rotina") return "#F2A93B";
-    return "#F3EEE3";
+    if (status === "publicado" || status === "agendado" || status === "rotina") return "#8A5A16";
+    return "#060606";
   }
   function statusMark(status, size, light) {
     const s = size || 13;
@@ -695,7 +695,7 @@
     defs.appendChild(grad);
     svg.appendChild(defs);
     const d = "M14 62 A46 46 0 0 1 106 62";
-    svg.appendChild(svgEl("path", { d, fill: "none", stroke: "rgba(243,238,227,0.16)", "stroke-width": 10, "stroke-linecap": "round" }));
+    svg.appendChild(svgEl("path", { d, fill: "none", stroke: "rgba(6,6,6,0.14)", "stroke-width": 10, "stroke-linecap": "round" }));
     svg.appendChild(svgEl("path", { d, fill: "none", stroke: "url(#" + gid + ")", "stroke-width": 10, "stroke-linecap": "round", "stroke-dasharray": dash.toFixed(2) + " " + arc.toFixed(2) }));
     const card = el("article", { class: "card kpi gauge-card" }, [
       svg,
@@ -719,6 +719,43 @@
       gaugeCard(pct, "No ar neste mês", onAir + " de " + monthReal.length + " peças reais"),
       kpiCard(String(t.falhou.length + t.bloqueado.length + t.conferir.length), "Para conferir", "falhas, bloqueios e horário passado"),
     ]);
+  }
+
+  function isNarrow() {
+    return window.matchMedia("(max-width: 800px), (max-height: 520px) and (max-width: 980px)").matches;
+  }
+
+  function renderAgenda(dates, byDate) {
+    const wrap = el("div", { class: "agenda", "aria-label": "Agenda" });
+    dates.forEach((date) => {
+      const items = (byDate[date] || []).slice().sort(sortPosts);
+      const empty = !items.length;
+      const day = el("section", {
+        class: "agenda-day" + (date === state.today ? " is-today" : "") + (empty ? " is-empty" : ""),
+      });
+      day.appendChild(el("h3", { class: "agenda-date", text: fmtLong(date) }));
+      if (empty) {
+        day.appendChild(el("p", { class: "agenda-empty", text: "Sem postagens" }));
+      } else {
+        items.forEach((post) => {
+          const btn = el("button", {
+            type: "button",
+            class: "agenda-item" + (state.selected === post.id ? " selected" : ""),
+            onClick: () => {
+              state.selected = state.selected === post.id ? null : post.id;
+              render();
+            },
+          });
+          btn.appendChild(platformLogo(post.platform, 22));
+          btn.appendChild(el("span", { class: "agenda-time", text: post.time }));
+          btn.appendChild(el("span", { class: "agenda-title", text: shortTitle(post) }));
+          btn.appendChild(el("span", { class: "agenda-st", text: statusWord(post.status) }));
+          day.appendChild(btn);
+        });
+      }
+      wrap.appendChild(day);
+    });
+    return wrap;
   }
 
   function renderCalendar() {
@@ -768,12 +805,21 @@
       renderLegend(),
     ]));
     const main = el("div", { class: "main" });
+    const narrow = isNarrow();
+    if (narrow && selectedPost) main.appendChild(renderDetail(selectedPost));
     main.appendChild(renderSummary(posts, weekDays));
-    if (state.view === "mes") main.appendChild(renderMonth(byDate));
+    if (narrow) {
+      const dates = state.view === "mes"
+        ? monthGrid(state.cursor).filter((d) => d.slice(0, 7) === state.cursor.slice(0, 7))
+        : state.view === "semana"
+          ? weekDays
+          : [state.cursor];
+      main.appendChild(renderAgenda(dates, byDate));
+    } else if (state.view === "mes") main.appendChild(renderMonth(byDate));
     else if (state.view === "semana") main.appendChild(renderTimeGrid(weekDays, byDate, true));
     else main.appendChild(renderTimeGrid([state.cursor], byDate, false));
     layout.appendChild(main);
-    if (selectedPost) layout.appendChild(renderDetail(selectedPost));
+    if (!narrow && selectedPost) layout.appendChild(renderDetail(selectedPost));
     page.appendChild(layout);
     return page;
   }
@@ -930,8 +976,8 @@
       return kind === "money" ? n : n;
     };
     const showInt = (n) => (n == null ? "—" : String(n));
-    const totals = { reels: 0, carrosseis: 0, fotos: 0, teste: 0, leads: 0, reunioes: 0, vendas: 0, valor: 0 };
-    const seen = { reels: false, carrosseis: false, fotos: false, teste: false, leads: false, reunioes: false, vendas: false, valor: false };
+    const totals = { reels: 0, carrosseis: 0, fotos: 0, teste: 0, leads: 0, vendas: 0, investimento: 0, valor: 0 };
+    const seen = { reels: false, carrosseis: false, fotos: false, teste: false, leads: false, vendas: false, investimento: false, valor: false };
     const body = el("tbody");
     shownDays.forEach((iso) => {
       const day = byDate[iso];
@@ -941,10 +987,10 @@
       const fotos = day ? cell(day, "fotos") : 0;
       const teste = day ? cell(day, "teste") : 0;
       const leads = cell(biz, "leads");
-      const reunioes = cell(biz, "reunioes");
       const vendas = cell(biz, "vendas");
+      const investimento = cell(biz, "investimento", "money");
       const valor = cell(biz, "valor", "money");
-      [["reels", reels], ["carrosseis", carrosseis], ["fotos", fotos], ["teste", teste], ["leads", leads], ["reunioes", reunioes], ["vendas", vendas], ["valor", valor]].forEach(([k, v]) => {
+      [["reels", reels], ["carrosseis", carrosseis], ["fotos", fotos], ["teste", teste], ["leads", leads], ["vendas", vendas], ["investimento", investimento], ["valor", valor]].forEach(([k, v]) => {
         if (v != null) { totals[k] += v; seen[k] = true; }
       });
       const content = [reels, carrosseis, fotos, teste].reduce((s, v) => s + (v || 0), 0);
@@ -957,8 +1003,8 @@
         el("td", { text: showInt(teste) }),
         el("td", { class: "total", text: [reels, carrosseis, fotos, teste].some((v) => v == null) && day ? "—" : String([reels, carrosseis, fotos, teste].reduce((s, v) => s + (v || 0), 0)) }),
         el("td", { text: showInt(leads) }),
-        el("td", { text: showInt(reunioes) }),
         el("td", { text: showInt(vendas) }),
+        el("td", { class: "money", text: investimento == null ? "—" : fmtBRL(investimento) }),
         el("td", { class: "money", text: valor == null ? "—" : fmtBRL(valor) }),
       ]));
     });
@@ -976,12 +1022,12 @@
         el("td", { text: sumCell("teste") }),
         el("td", { class: "total", text: String(grand) }),
         el("td", { text: sumCell("leads") }),
-        el("td", { text: sumCell("reunioes") }),
         el("td", { text: sumCell("vendas") }),
+        el("td", { class: "money", text: sumCell("investimento", true) }),
         el("td", { class: "money", text: sumCell("valor", true) }),
       ]),
     ]);
-    const headers = ["Data", "Reels", "Carrosséis", "Fotos", "Reel teste", "Total", "Leads", "Reuniões", "Vendas", "Valor"];
+    const headers = ["Data", "Reels", "Carrosséis", "Fotos", "Reel teste", "Total", "Leads", "Vendas", "Investimento", "Valor"];
     const table = el("table", { class: "meta-table" }, [
       el("thead", {}, [el("tr", {}, headers.map((h) => el("th", { text: h })))]),
       body,
@@ -990,6 +1036,7 @@
     const tableCard = el("section", { class: "card table-card" }, [
       el("h3", { class: "card-kicker", text: monthTitle(state.metaMonth) }),
       pills,
+      el("p", { class: "table-hint", text: "Deslize para o lado para ver todas as colunas. A data fica fixa." }),
       el("div", { class: "table-scroll" }, [table]),
     ]);
     return el("div", { class: "meta-page" }, [head, kpis, renderNegocio(negocio), tableCard]);
@@ -1018,27 +1065,32 @@
     return Number.isFinite(n) && n >= 0 ? n : null;
   }
 
+  function fmtRoas(n) {
+    return Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "x";
+  }
+
   function renderNegocio(negocio) {
     const fat = numField(negocio, "faturamento");
     const vendas = numField(negocio, "vendas");
     const leads = numField(negocio, "leads");
-    const reunioes = numField(negocio, "reunioes");
+    const invest = numField(negocio, "investimento");
     const ticket = fat != null && vendas > 0 ? fat / vendas : null;
-    const taxaLR = leads > 0 && reunioes != null ? reunioes / leads : null;
-    const taxaRV = reunioes > 0 && vendas != null ? vendas / reunioes : null;
+    const taxaLV = leads > 0 && vendas != null ? vendas / leads : null;
+    const cpl = invest != null && leads > 0 ? invest / leads : null;
+    const roas = fat != null && invest > 0 ? fat / invest : null;
     const mes = negocio && negocio.mes ? negocio.mes : null;
     const mesLabel = mes && /^\d{4}-\d{2}$/.test(mes) ? monthTitle(mes + "-01") : "mês não informado";
     const want = parseMoney(state.goal);
     const vendasNeed = want != null && ticket ? want / ticket : null;
-    const reunioesNeed = vendasNeed != null && taxaRV ? vendasNeed / taxaRV : null;
-    const leadsNeed = reunioesNeed != null && taxaLR ? reunioesNeed / taxaLR : null;
-    let explain = "Informe um valor para ver quantas vendas, reuniões e leads o ritmo deste mês pediria.";
+    const leadsNeed = vendasNeed != null && taxaLV > 0 ? vendasNeed / taxaLV : null;
+    const investNeed = leadsNeed != null && cpl != null ? leadsNeed * cpl : null;
+    let explain = "Informe um valor para ver quantas vendas, quantos leads e quanto de anúncio o ritmo deste mês pediria.";
     if (want != null && ticket == null) explain = "Falta faturamento ou vendas no mês para calcular o ticket.";
     else if (want != null && vendasNeed != null) {
-      explain = "Para faturar " + fmtBRL(want) + " no mês, com o ticket e as taxas de agora, seriam cerca de " +
+      explain = "Para faturar " + fmtBRL(want) + " no mês, com as taxas de agora, seriam cerca de " +
         fmtCount(vendasNeed) + " vendas, " +
-        (reunioesNeed == null ? "—" : fmtCount(reunioesNeed)) + " reuniões e " +
-        (leadsNeed == null ? "—" : fmtCount(leadsNeed)) + " leads.";
+        (leadsNeed == null ? "—" : fmtCount(leadsNeed)) + " leads e " +
+        (investNeed == null ? "—" : fmtBRL(investNeed)) + " em anúncios.";
     }
     const input = el("input", {
       class: "goal-input",
@@ -1051,20 +1103,21 @@
     });
     return el("section", { class: "negocio", "aria-label": "Negócio" }, [
       el("h2", { class: "section-title", text: "Negócio" }),
-      el("p", { class: "section-sub", text: "Números de " + mesLabel + ". Campos ausentes ficam como —." }),
+      el("p", { class: "section-sub", text: "Números de " + mesLabel + ". Funil: investimento em anúncios → leads (cliques no WhatsApp da carta aberta) → vendas → faturamento. Campos ausentes ficam como —." }),
       el("div", { class: "card goal-card" }, [
         el("label", { class: "goal-label", text: "Quanto você quer faturar por mês?" }),
         input,
         el("p", { class: "goal-explain", text: explain }),
       ]),
       el("div", { class: "bento" }, [
-        kpiCard(fat == null ? "—" : fmtBRL(fat), "Faturamento no mês", mesLabel),
-        kpiCard(vendas == null ? "—" : String(vendas), "Vendas no mês", ticket == null ? "ticket —" : "ticket " + fmtBRL(ticket)),
+        kpiCard(leads == null ? "—" : String(leads), "Leads no mês", "cliques no WhatsApp da carta aberta"),
+        kpiCard(cpl == null ? "—" : fmtBRL(cpl), "Custo por lead", "investimento ÷ leads"),
+        kpiCard(taxaLV == null ? "—" : fmtPct(taxaLV), "Taxa lead→venda", leads == null || vendas == null ? "faltam números" : leads + " leads · " + vendas + " vendas"),
         kpiCard(ticket == null ? "—" : fmtBRL(ticket), "Ticket médio", "faturamento ÷ vendas"),
-        kpiCard(leads == null ? "—" : String(leads), "Leads novos", taxaLR == null ? "taxa —" : fmtPct(taxaLR) + " viram reunião"),
-        kpiCard(reunioes == null ? "—" : String(reunioes), "Reuniões marcadas", taxaRV == null ? "taxa —" : fmtPct(taxaRV) + " viram venda"),
-        kpiCard(taxaLR == null ? "—" : fmtPct(taxaLR), "Taxa lead→reunião", leads == null || reunioes == null ? "faltam números" : leads + " leads · " + reunioes + " reuniões"),
-        kpiCard(taxaRV == null ? "—" : fmtPct(taxaRV), "Taxa reunião→venda", reunioes == null || vendas == null ? "faltam números" : reunioes + " reuniões · " + vendas + " vendas"),
+        kpiCard(fat == null ? "—" : fmtBRL(fat), "Faturamento", mesLabel),
+        kpiCard(vendas == null ? "—" : String(vendas), "Vendas", ticket == null ? "ticket —" : "ticket " + fmtBRL(ticket)),
+        kpiCard(invest == null ? "—" : fmtBRL(invest), "Investimento", "anúncios no mês"),
+        kpiCard(roas == null ? "—" : fmtRoas(roas), "ROAS", "faturamento ÷ investimento"),
       ]),
     ]);
   }
@@ -1125,6 +1178,8 @@
       history.replaceState(null, "", location.pathname + location.search + "#calendario");
     }
     window.addEventListener("hashchange", render);
+    const narrowMq = window.matchMedia("(max-width: 800px), (max-height: 520px) and (max-width: 980px)");
+    if (narrowMq.addEventListener) narrowMq.addEventListener("change", () => { if (state.data) render(); });
     fetch("data.json", { cache: "no-store" })
       .then((r) => {
         if (!r.ok) throw new Error("HTTP " + r.status);
